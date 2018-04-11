@@ -1,5 +1,3 @@
-Two approaches:
-
 ## 1. Manual routing using _wire_ nodes.
 
 This is the same as creating a new node, and dropping it between wires.  Mostly just a UI nicety, so not sure it's that useful, but here goes...
