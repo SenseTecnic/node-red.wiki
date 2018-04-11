@@ -1,4 +1,4 @@
-## 1. Manual routing using _wire_ nodes.
+## 1. Manual routing using _wire_ nodes
 
 This is the same as creating a new node, and dropping it between wires.  Mostly just a UI nicety, so not sure it's that useful, but here goes...
 
@@ -24,15 +24,14 @@ User hits deploy.
 
 Flow works as usual.  Router node implementation handles communications with outside systems or protocols.
 
-## 2. Dynamic routing using a runtime pluggable routing module (and optional associated UI node)
+## 2. Dynamic routing using a pluggable _routing_ module
 
-The first idea doesn't handle dynamic routing where the type of routing to choose between nodes in a flow is not configured by the user beforehand.  It's really just a new type of node dropped on top of wires.  Another approach is needed to handle the use cases where we want a runtime extension to make decisions on how to route messages:
+The first idea doesn't handle dynamic routing where the type of routing to choose between nodes in a flow is not configured by the user beforehand.  Another approach is needed to handle the use cases where we want a runtime extension to make decisions on how to route messages:
 
-E.g.
-* distribute flow between cores on a multi-core deployment
+* distribute flow between cores on a multi-core deployment depending on the number of cores and node types on each end of the wire.
 * distribute the flow between devices dynamically depending on the mobility of a device, associated connectivity, location, etc..
 
-To do this type of dynamic message routing, we need both runtime changes, specifically a fast and simple hook where messages are sent between nodes, and an optional way for the user to configure the routing system.
+To do this type of dynamic message routing, we need both runtime changes, and an (optional) way for the user to configure the routing system.
 
 ### Runtime changes
 
@@ -48,7 +47,7 @@ Initialise the router.
 
 **`function send(Node source, Object msg): Boolean`**
 
-Implementation of (current) `node.send()`.  If the router handles sending a message, this function returns `true`, otherwise returns `false` and the current local implementation coud be used.
+Implementation of (current) `node.send()`.  If the router handles sending a message, it returns `true`, otherwise returns `false` and the current local implementation is used (no routing).
 
 The default implementation supplied would simply do nothing on initialization and return `false` on `send()`.
 
