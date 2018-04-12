@@ -60,17 +60,17 @@ The minimal interface for the pluggable routing module could look something like
 
 **function init(_runtime)**
 
-Initialise the router, connecting to external systems as needed to make routing decisions.
+Initialise the router, connecting to external systems as needed to make routing decisions, deliver messages.
 
 **function send(Node source, Object msg)**
 
 Send message to downstream nodes in the port/wire lists of the source node.
 
-This interface would mean that a router implementation takes responsibility for sending all messages.  There is no way for a router to tap only specific messages or wires, leaving some to be delivered by the default local routing implementation, or to log or copy messages sent between wires before they are delivered locally.
+This simple interface would mean that a router implementation takes responsibility for sending _all_ messages.  There is no way for a router to tap only specific messages or wires, leaving some to be delivered by the default local routing implementation, or to log or copy messages sent between wires before they are delivered locally.
 
 To address this we need a way for the router to indicate which wires it has taken responsibility for, and which wires can should be handled by the default local implementation.
 
-This could be done in an all-or-nothing manner, returning true or false if the router handles message deliver, or on a per-wire basis, by returning revised port wire lists containing the wires that have *not* been handled by the router plug in.  The default local routing would then handle delivery along the ports/wires not handled by the plug in.
+This could be done in an all-or-nothing manner, returning true or false if the router handles message delivery, or on a per-wire basis.  The router could return a subset of the source port/wire lists containing the wires that have *not* been handled by the router plug in.  The default local routing could then handle delivery along the ports/wires not handled by the plug in.
 
 A method signature with this capability could look something like this:
 
@@ -82,6 +82,8 @@ or
 
 A noop implementation would simply do nothing on initialization and return the source wire list on `send()`.
 
+There could be a single router installed at any one time.  Perhaps a composite router could be developed to chain routers if desired, e.g. a router to log messages that returns the full port/wire list, followed by a router that handles delivery of some messages to different cores, followed by the default local router implementation.
+
 **Open Issues/Questions:**
 * performance and optimizations may be more difficult or limited.  Code currently optimizes for no wires, single port & message, and anticipates pre-fetching downstream nodes.  Not sure what is possible.
 * should we first query the router for the revised wire list, then send the message?  This might allow the local implementation to optimize, and allow local messages to be sent before routed messages.
@@ -89,13 +91,11 @@ A noop implementation would simply do nothing on initialization and return the s
 
 ### User interface
 
-A router implementation could supply a user interface to configure itself using a node implementation in the same package.  This node could extend the node-red user interface by adding (for example) an additional 'Router' side panel as the Dashboard and Debug nodes do.  If needed, this panel could be used to communicate with an endpoint added by the router node for configuration.
+A router implementation could supply a user interface to configure itself using a node implementation in the same package.  This node could extend the node-red user interface by adding (for example) an additional 'Router' side panel as the Dashboard and Debug nodes do.  If needed, this panel could be used to communicate with an endpoint added by the node for configuration.
 
 ### Router configuration storage.
 
-A router can use any way it wants to store its configuration, but the router module will have access to the runtime in case it wants to store and retrieve configuration in the flow.
-
-There could be a single router installed at any one time.  A composite router could be developed to chain routers if desired
+A router can use any way it wants to store its configuration, but the router module will have access to the runtime in case it wants to store and retrieve configuration in a flow.
 
 ### Module runtime configuration
 
