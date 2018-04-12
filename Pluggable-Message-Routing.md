@@ -1,13 +1,10 @@
 Trello: https://trello.com/c/J7UDbQVP/66-pluggable-message-routing
 
-The mechanism by which messages are passed from one node to the next should be a pluggable component of the runtime.
-
-This would enable, for example, a flow that spans multiple runtime instances.
-
-Other use cases:
-
-* flow debugger
-* adding custom low-level logging of node send/receive events including the full message data
+> The mechanism by which messages are passed from one node to the next should be a pluggable component of the runtime.
+> This would enable, for example, a flow that spans multiple runtime instances.
+> Other use cases:
+> * flow debugger
+> * adding custom low-level logging of node send/receive events including the full message data
 
 Thinking about at least two approaches.  The first requires the user to specify the wire implementation on a given wire manually, the next is about providing a runtime component that handles the delivery of some or all messages between nodes.
 
