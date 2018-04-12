@@ -47,13 +47,14 @@ Initialise the router.
 
 **`function send(Node source, Object msg): [[String]]`**
 
-Implementation of (current) `node.send()`.  Returns wire lists for nodes that the router couldn't route for the local implementation to send to.
+Implementation of (current) `node.send()`.  Returns wire lists for nodes that the router couldn't route for the local implementation to handle.
 
 The default implementation supplied would simply do nothing on initialization and return existing wire list on `send()`.
 
 **Open Issues:**
-* better to have a method like `getLocalWiress()` that is called instead of overloading send to get the wires that need to be handled locally?
-* what if the router wants to handle only a subset of the wires and output ports.  Does it return a wire list of the wires it couldn't send to for the local implementation to handle?  Would return an array of an array of strings, revised wire lists.  Empty if all handled...
+* performance?
+* how will this work with extension to APIs needed to provide message delivery guarantees (ref)?
+* what if the router wants to handle only a subset of the wires connected to output ports.  Does it return a wire list of the wires it couldn't send to for the local implementation to handle?  Would return an array of an array of strings, revised wire lists.  Empty if all handled...
 
 ### User interface
 
