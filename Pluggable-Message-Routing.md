@@ -6,6 +6,11 @@ Trello: https://trello.com/c/J7UDbQVP/66-pluggable-message-routing
 > * flow debugger
 > * adding custom low-level logging of node send/receive events including the full message data
 
+Expanding on multiple runtime instances:
+* instances running on separate cores routed manually or based on a policy or algorithm.
+* runtimes on separate machines in a cluster
+* runtimes in a fog deployment, on devices, gateways, cloud routed dynamically depending on the mobility of a device, associated connectivity, location, etc..
+
 Thinking about at least two approaches.  The first requires the user to specify the wire implementation on a given wire manually, the next is about providing a runtime component that handles the delivery of some or all messages between nodes.
 
 ## 1. Manual routing using _wire_ nodes
@@ -37,15 +42,6 @@ Flow works as usual.  Router node implementation handles communications with out
 ## 2. Routing using a pluggable _routing_ module
 
 The first idea doesn't handle routing where the type of routing to choose between specific nodes in a flow is not configured by the user beforehand.  Another approach is needed to handle the use cases where we want to tap all messages between nodes or need to make decisions on how to route messages between nodes at runtime.
-
-Use cases:
-
-* flow debugger
-* low level logging of some or all messages
-* flows that span multiple runtime instances:
-    * instances running on separate cores
-    * runtimes on separate machines in a cluster
-    * runtimes in a fog deployment, on devices, gateways, cloud routed dynamically depending on the mobility of a device, associated connectivity, location, etc..
 
 To do this type message routing, we need both runtime changes, and an (optional) way for the user to configure the routing system.
 
