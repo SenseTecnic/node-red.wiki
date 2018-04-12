@@ -53,7 +53,7 @@ The default implementation supplied would simply do nothing on initialization an
 
 **Open Issues:**
 * better to have a method like `canRoute()` that is called instead of overloading send?
-* what if the router wants to handle only a subset of the wires.  Does it return a wire list for the local implementation to handle?
+* what if the router wants to handle only a subset of the wires and output ports.  Does it return a wire list of the wires it couldn't send to for the local implementation to handle?
 
 ### User interface
 
