@@ -9,13 +9,15 @@ Trello: https://trello.com/c/J7UDbQVP/66-pluggable-message-routing
 Expanding on multiple runtime instances:
 * instances running on separate cores routed manually or based on a policy or algorithm.
 * runtimes on separate machines in a cluster
-* runtimes in a fog deployment, on devices, gateways, cloud routed dynamically depending on the mobility of a device, associated connectivity, location, etc..
+* runtimes in a _fog_ deployment, e.g. on devices, gateways, cloud routed dynamically depending on the mobility of a device, associated connectivity, location, etc..
 
-Thinking about at least two approaches.  The first requires the user to specify the wire implementation on a given wire manually, the next is about providing a runtime component that handles the delivery of some or all messages between nodes.
+Thinking about at least two approaches.  The first requires the user to manually specify the router implementation on a given wire, the next is about providing a runtime component that handles the delivery of some or all messages between nodes.
+
+> Note: The method for managing and distributing instances running in different cores or machines is outside the scope of this document.  This document discusses how to 'tap' messages sent between wire-connected nodes in flows.
 
 ## 1. Manual routing using _wire_ nodes
 
-This is the same as creating a new node, and dropping it between wires.  Mostly just a UI nicety, so not sure it's that useful, but here goes...
+Note: This is really the same as creating a new node, and dropping it between wires.  Mostly just a UI nicety, so not sure it's that useful, but here goes...
 
 _Routers_ are a special type of node that are associated with wires. They always have one input and one output.
 
@@ -25,52 +27,65 @@ The default routing is 'none', meaning send directly to connected node.
 
 To change a wire routing:
 
-User double clicks on a wire.
-Wire configuration dialog appears.  There we can choose what type of routing to use depending on router nodes installed, e.g. MQTT broker, IPC, TCP/UDP in a pop up.
-
-User chooses 'MQTT router' for example.
-The configuration for the MQTT wire routing node appears.
-User configures router, configures associated configuration node if needed, leveraging existing node configurations.
-User hits OK.
-
-Wire node is added between source and destination node on the wire.  Wire is annotated on the canvas indicating there is a router node associated with the wire, e.g name hovering over the wire as shown.
-
-User hits deploy.
-
-Flow works as usual.  Router node implementation handles communications with outside systems or protocols.
+1. User double clicks on a wire.
+1. Wire configuration dialog appears.  There we can choose what type of routing to use depending on router nodes installed, e.g. MQTT broker, IPC, TCP/UDP in a pop up.
+1. User chooses 'MQTT router' for example.
+1. The configuration for the MQTT wire routing node appears.
+1. User configures router, configures associated configuration node if needed, leveraging existing node configurations.
+1. User hits OK.
+1. Wire node is added between source and destination node on the wire by the runtime.  Wire is somehow annotated on the canvas indicating there is a router node associated with the wire, e.g name hovering over the wire as shown.
+1. User hits deploy.
+1. Flow works as usual.  Router node implementation handles communications with outside systems or protocols.
 
 ## 2. Routing using a pluggable _routing_ module
 
-The first idea doesn't handle routing where the type of routing to choose between specific nodes in a flow is not configured by the user beforehand.  Another approach is needed to handle the use cases where we want to tap all messages between nodes or need to make decisions on how to route messages between nodes at runtime.
+The first idea doesn't handle the case where the type of routing to choose between specific nodes in a flow is not configured by the user beforehand.  Another approach is needed to handle the use cases where we want to tap all messages between nodes or need to make decisions on how to route messages between nodes at runtime.
 
-To do this type message routing, we need both runtime changes, and an (optional) way for the user to configure the routing system.
+To do this type of message routing, we need a way to tap any message between nodes, and an (optional) way for the user to configure the current routing system.
 
 ### Runtime changes
 
 An interface to a module that can intercept messages sent by any node is required.  An implementation can then decide what to do with the message, e.g. log, forward to an external system or protocol.
 
-The default implementation would be the same as it is now, i.e. call node.receive() on downstream nodes (with current cloning and optimizations).
+Considerations
 
-The minimal interface for the module could look something like this:
+* There are potentially two points to tap: the send or receive node methods.
+* There are a number of (potential) optimizations for local routing that should be maintained.
 
-**`function init(_runtime)`**
+From scanning the code, it looks like the send side is the best option since this allows a routing implementation to optimize how messages are sent between nodes on different or the same systems as is done in the local node-node case.
 
-Initialise the router.
+The default implementation would be the same as it is now, i.e. call node.receive() on downstream nodes (with current message cloning and other optimizations).
 
-**`function send(Node source, Object msg): [[String]]`**
+The minimal interface for the pluggable routing module could look something like this:
+
+**function init(_runtime)**
+
+Initialise the router, connecting to external systems as needed to make routing decisions.
+
+**function send(Node source, Object msg)**
+
+Send message to downstream nodes in the port/wire lists of the source node.
+
+This interface would mean that a router implementation takes responsibility for sending all messages.  There is no way for a router to tap only specific messages or wires, leaving some to be delivered by the default local routing implementation, or to log or copy messages sent between wires before they are delivered locally.
+
+To address this we need a way for the router to indicate which wires it has taken responsibility for, and which wires can should be handled by the default local implementation.
+
+This could be done in an all-or-nothing manner, returning true or false if the router handles message deliver, or on a per-wire basis, by returning revised port wire lists containing the wires that have *not* been handled by the router plug in.  The default local routing would then handle delivery along the ports/wires not handled by the plug in.
+
+A method signature with this capability could look something like this:
+
+**function send(Node source, Object msg): [[String]]`**
 
 or
 
-**`function send([[String]] wires, Object msg): [[String]]`**
+**`function send(nodeId, [[String]] wires, Object msg): [[String]]`**
 
-This method would send messages to connected nodes identified in the source node's wire lists and return lists of node Ids that the router didn't deliver messages to for the local implementation to handle.
-
-The default implementation supplied would simply do nothing on initialization and return existing source wire list on `send()`.
+A noop implementation would simply do nothing on initialization and return the source wire list on `send()`.
 
 **Open Issues/Questions:**
-* performance and optimizations may be more difficult.  Code currently optimizes for no wires, single port & message, and anticipates pre-fetching downstream nodes (I think) which may be more difficult.
-* should we first query the router for the revised wire list, then send the message?  This might allow the local implementation to optimize.
-* how will this work with extension to APIs needed to provide message delivery guarantees (ref)?  Does the router provide a guarantee that it has sent the message to all wires it has handled?
+* performance and optimizations may be more difficult or limited.  Code currently optimizes for no wires, single port & message, and anticipates pre-fetching downstream nodes.  Not sure what is possible.
+* should we first query the router for the revised wire list, then send the message?  This might allow the local implementation to optimize, and allow local messages to be sent before routed messages.
+* how will this work with extension to APIs needed to provide message delivery guarantees (ref)?  Does the router provide a guarantee that it has sent the message to all wires it has handled?  Is there a promise or callback?
 
 ### User interface
 
