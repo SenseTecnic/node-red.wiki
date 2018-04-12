@@ -47,9 +47,13 @@ Initialise the router.
 
 **`function send(Node source, Object msg): Boolean`**
 
-Implementation of (current) `node.send()`.  If the router handles sending a message, it returns `true`, otherwise returns `false` and the current local implementation is used (no routing).
+Implementation of (current) `node.send()`.  If the router handles sending a message to all downstream nodes, it returns `true`, otherwise returns `false` and the current local implementation is used (no routing).
 
 The default implementation supplied would simply do nothing on initialization and return `false` on `send()`.
+
+**Open Issues:**
+* better to have a method like `canRoute()` that is called instead of overloading send?
+* what if the router wants to handle only a subset of the wires.  Does it return a wire list for the local implementation to handle?
 
 ### User interface
 
