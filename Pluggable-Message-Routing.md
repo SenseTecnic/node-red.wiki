@@ -77,11 +77,11 @@ This could be done in an all-or-nothing manner, returning true or false if the r
 
 A method signature with this capability could look something like this:
 
-**function send(Node source, Object msg): [[String]]`**
+**function send(Node source, Object msg): `[[String]]`**
 
 or
 
-**`function send(nodeId, [[String]] wires, Object msg): [[String]]`**
+**function send(nodeId, `[[String]]` wires, Object msg): `[[String]]`**
 
 A noop implementation would simply do nothing on initialization and return the source wire list on `send()`.
 
