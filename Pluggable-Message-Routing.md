@@ -11,15 +11,15 @@ Expanding on multiple runtime instances:
 * runtimes on separate machines in a cluster
 * runtimes in a _fog_ deployment, e.g. on devices, gateways, cloud routed dynamically depending on the mobility of a device, associated connectivity, location, etc..
 
-Thinking about at least two approaches.  The first requires the user to manually specify the router implementation on a given wire, the next is about providing a runtime component that handles the delivery of some or all messages between nodes.
+Thinking about at least two approaches.  The first requires the user to manually specify, and possibly configure the router to use on a given wire, the next is about providing a runtime component that handles the delivery of some or all messages between nodes, closer to the intent of this epic I think.
 
 > Note: The method for managing and distributing instances running in different cores or machines is outside the scope of this document.  This document discusses how to 'tap' messages sent between wire-connected nodes in flows.
 
 ## 1. Manual routing using _wire_ nodes
 
-Note: This is really the same as creating a new node, and dropping it between wires.  Mostly just a UI nicety, so not sure it's that useful, but here goes...
+Note: This is really the same as creating a new node, and dropping it between wires.
 
-_Routers_ are a special type of node that are associated with wires. They always have one input and one output.
+In this idea, _Routers_ are a special type of node that are associated with wires. They always have one input and one output.
 
 They are not completely hidden in the UI, but do not appear in the palette, and do not appear as nodes on the canvas.  Instead they have a UI on top of a wire such as the name and status.  The routers available could also appear in the info when you click on any wire.  (Currently wire info is not used.)
 
