@@ -37,6 +37,9 @@ To change a wire routing:
 1. User hits deploy.
 1. Flow works as usual.  Router node implementation handles communications with outside systems or protocols.
 
+[[images/wire-nodes.png]]
+Wire nodes could be shown as a dot on a wire (for example).  When the user hovers, the node name and status could be shown.
+
 ## 2. Routing using a pluggable _routing_ module
 
 The first idea doesn't handle the case where the type of routing to choose between specific nodes in a flow is not configured by the user beforehand.  Another approach is needed to handle the use cases where we want to tap all messages between nodes or need to make decisions on how to route messages between nodes at runtime.
