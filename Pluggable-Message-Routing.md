@@ -45,11 +45,11 @@ The minimal interface for the module could look something like this:
 
 Initialise the router.
 
-**`function send(Node source, Object msg): Boolean`**
+**`function send(Node source, Object msg): [[String]]`**
 
-Implementation of (current) `node.send()`.  If the router handles sending a message to all downstream nodes, it returns `true`, otherwise returns `false` and the current local implementation is used (no routing).
+Implementation of (current) `node.send()`.  Returns wire lists for nodes that the router couldn't route for the local implementation to send to.
 
-The default implementation supplied would simply do nothing on initialization and return `false` on `send()`.
+The default implementation supplied would simply do nothing on initialization and return existing wire list on `send()`.
 
 **Open Issues:**
 * better to have a method like `canRoute()` that is called instead of overloading send?
