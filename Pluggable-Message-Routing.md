@@ -29,7 +29,9 @@ Flow works as usual.  Router node implementation handles communications with out
 The first idea doesn't handle dynamic routing where the type of routing to choose between nodes in a flow is not configured by the user beforehand.  Another approach is needed to handle the use cases where we want a runtime extension to make decisions on how to route messages:
 
 * distribute flow between cores on a multi-core deployment depending on the number of cores and node types on each end of the wire.
+* distribute flow processing between machines in a cluster using a message broker or network protocol in between
 * distribute the flow between devices dynamically depending on the mobility of a device, associated connectivity, location, etc..
+* (list more)
 
 To do this type of dynamic message routing, we need both runtime changes, and an (optional) way for the user to configure the routing system.
 
@@ -52,6 +54,7 @@ Implementation of (current) `node.send()`.  Returns wire lists for nodes that th
 The default implementation supplied would simply do nothing on initialization and return existing wire list on `send()`.
 
 **Open Issues:**
+* Improve use cases.
 * performance?
 * how will this work with extension to APIs needed to provide message delivery guarantees (ref)?
 * what if the router wants to handle only a subset of the wires connected to output ports.  Does it return a wire list of the wires it couldn't send to for the local implementation to handle?  Would return an array of an array of strings, revised wire lists.  Empty if all handled...
