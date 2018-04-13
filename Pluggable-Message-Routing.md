@@ -104,3 +104,25 @@ A router can use any way it wants to store its configuration, but the router mod
 
 To configure node-red to use a router, the router module would be set in the settings, in a similar way to a storage module.
 
+## Discussion
+Discussion from slack and elsewhere - these may be edited!
+
+<details>
+**dceejay** - another approach could be (rather than start to give wires properties) - for nodes to declare a “location” where location could be physical, or abstract, and the deploy process would then take care of interpreting what it means to go from location A (localhost) to B(mqtt://foo.bar.com:1883) to C(http://moo.com:8080) . If two connected nodes are in the same location then the existing node to node comms would be the default etc.
+
+**mike** - Yes. I was thinking a router module (idea #2) could use node properties on each side of the wire to decide when and how to route.  I will write that down.  Good use of system wide node properties also on the board
+
+**dceejay** - Yes indeed - in the general case it is “just” a system wide property for each node - that code be instantiated config node style (ie not in palette per se) - and itself have config nodes to config sub-properties.
+
+**mike** - Hmm.  I see.  The pluggable router code could be instantiated on some or all sending nodes.  If it exists, node send() could delegate to that.
+
+**knolleary** - The intention of the item is pluggable message routing that is - at its core - invisible to the user
+so its very much more your #2 rather than #1
+
+**dceejay** - (I think the original thought came more from the ability to be able to replace the internal messaging (for debug / trace etc) - and grew out to other transports - which then of course intersects with the distributed Node-RED flows thoughts - so in my mind there is quite a bit of overlap)
+
+so both debates need to happen…
+… at some point.
+
+</details>
+
