@@ -1,3 +1,8 @@
+**Moved to Node-RED wiki:** https://github.com/node-red/node-red/wiki/Pluggable-Message-Routing
+**Please make changes and comments there.**
+
+***
+
 Trello: https://trello.com/c/J7UDbQVP/66-pluggable-message-routing
 
 > The mechanism by which messages are passed from one node to the next should be a pluggable component of the runtime.
